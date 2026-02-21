@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VENOM OS v3</title>
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  color: #00ff00;
+  font-family: monospace;
+  overflow: hidden;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+
+/* Boot */
+#boot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-size: 22px;
+}
+
+/* Login */
+#login {
+  display: none;
+  text-align: center;
+  margin-top: 20%;
+}
+
+input {
+  background: black;
+  border: 1px solid #00ff00;
+  color: #00ff00;
+  padding: 6px;
+  font-family: monospace;
+}
+
+/* Terminal */
+#terminal {
+  display: none;
+  padding: 15px;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.line {
+  margin-bottom: 4px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="boot">Booting VENOM OS v3...</div>
+
+<div id="login">
+  <h2>ACCESS TERMINAL</h2>
+  <input type="password" id="pass" placeholder="Enter Password">
+</div>
+
+<div id="terminal"></div>
+
+<audio id="typeSound" src="https://assets.mixkit.co/sfx/preview/mixkit-fast-small-sweep-transition-166.wav"></audio>
+
+<script>
+/* MATRIX EFFECT */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+const letters = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+
+const drops = [];
+for(let i=0;i<columns;i++) drops[i]=1;
+
+function draw(){
+  ctx.fillStyle="rgba(0,0,0,0.05)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#0f0";
+  ctx.font=fontSize+"px monospace";
+
+  for(let i=0;i<drops.length;i++){
+    const text=letters[Math.floor(Math.random()*letters.length)];
+    ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+    if(drops[i]*fontSize>canvas.height && Math.random()>0.975)
+      drops[i]=0;
+    drops[i]++;
+  }
+}
+setInterval(draw,33);
+
+/* Boot → Login */
+setTimeout(()=>{
+  document.getElementById("boot").style.display="none";
+  document.getElementById("login").style.display="block";
+},2000);
+
+/* LOGIN */
+document.getElementById("pass").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){
+    if(this.value==="venom"){
+      login.style.display="none";
+      terminal.style.display="block";
+      startTerminal();
+    } else alert("ACCESS DENIED");
+  }
+});
+
+const terminal = document.getElementById("terminal");
+const typeSound = document.getElementById("typeSound");
+
+let currentPath = "~";
+
+const fileSystem = {
+  "~": ["tools", "about.txt"],
+  "tools": ["mailer.exe", "watchdog.exe", "tgx.exe"]
+};
+
+function print(text){
+  const div=document.createElement("div");
+  div.className="line";
+  div.textContent=text;
+  terminal.appendChild(div);
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+function newInput(){
+  const div=document.createElement("div");
+  const input=document.createElement("input");
+
+  div.append(`➤ ${currentPath} `);
+  div.appendChild(input);
+  terminal.appendChild(div);
+
+  input.focus();
+
+  input.addEventListener("input",()=>typeSound.play());
+
+  input.addEventListener("keydown",function(e){
+    if(e.key==="Enter"){
+      handleCommand(input.value);
+      input.disabled=true;
+      newInput();
+    }
+  });
+}
+
+function startTerminal(){
+  print("VENOM OS v3.0");
+  print("User: ZEROHEX | ∆VNM404");
+  print("Type 'help'");
+  newInput();
+}
+
+/* COMMANDS */
+function handleCommand(cmd){
+  let args = cmd.split(" ");
+  let base = args[0];
+
+  switch(base){
+
+    case "help":
+      print("help, whoami, clear, date, about, tools, access, ls, cd, hack");
+      break;
+
+    case "whoami":
+      print("ZEROHEX 💀");
+      break;
+
+    case "date":
+      print(new Date());
+      break;
+
+    case "about":
+      print("BLACK VENOM Founder | Cyber Operator");
+      break;
+
+    case "tools":
+      print("VENOM-MAILER | VNM-WATCHDOG | TGX-GUI");
+      break;
+
+    case "access":
+      print("ACCESS GRANTED 🔓");
+      break;
+
+    case "clear":
+      terminal.innerHTML="";
+      return;
+
+    case "ls":
+      print(fileSystem[currentPath].join("  "));
+      break;
+
+    case "cd":
+      if(args[1] && fileSystem[args[1]]){
+        currentPath=args[1];
+      } else {
+        print("Folder not found");
+      }
+      break;
+
+    case "hack":
+      fakeHack();
+      break;
+
+    default:
+      print("Command not found");
+  }
+}
+
+/* FAKE HACK */
+function fakeHack(){
+  print("Initializing hack...");
+  setTimeout(()=>print("Bypassing firewall..."),1000);
+  setTimeout(()=>print("Injecting payload..."),2000);
+  setTimeout(()=>print("Accessing database..."),3000);
+  setTimeout(()=>print("DATA BREACHED ✅"),4000);
+}
+</script>
+
+</body>
+</html>
